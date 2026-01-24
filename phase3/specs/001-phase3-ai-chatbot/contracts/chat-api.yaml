@@ -1,0 +1,398 @@
+openapi: 3.1.0
+info:
+  title: Phase 3 Chat API
+  description: |
+    AI-powered conversational interface for Todo management.
+    All endpoints require JWT authentication via Bearer token.
+    User isolation is enforced - users can only access their own conversations.
+  version: 1.0.0
+  contact:
+    name: Phase 3 Team
+
+servers:
+  - url: /api/v1
+    description: API version 1
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Conversations
+    description: Conversation management (create, list, archive)
+  - name: Messages
+    description: Chat message operations
+
+paths:
+  /chat/conversations:
+    post:
+      operationId: createConversation
+      tags: [Conversations]
+      summary: Create a new conversation
+      description: |
+        Creates a new conversation for the authenticated user.
+        If title is not provided, it will be auto-generated from the first message.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+            example:
+              title: "Project planning discussion"
+      responses:
+        '201':
+          description: Conversation created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    get:
+      operationId: listConversations
+      tags: [Conversations]
+      summary: List user's conversations
+      description: |
+        Returns all non-archived conversations for the authenticated user,
+        ordered by most recently updated first.
+      parameters:
+        - name: include_archived
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Include archived conversations in response
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /chat/conversations/{conversation_id}:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+
+    get:
+      operationId: getConversation
+      tags: [Conversations]
+      summary: Get conversation with messages
+      description: |
+        Returns conversation details including all messages.
+        Messages are ordered chronologically (oldest first).
+      responses:
+        '200':
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationDetailResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      operationId: archiveConversation
+      tags: [Conversations]
+      summary: Archive a conversation
+      description: |
+        Soft-deletes a conversation by setting is_archived=true.
+        Archived conversations are hidden from default list but can be restored.
+      responses:
+        '204':
+          description: Conversation archived successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /chat/conversations/{conversation_id}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+
+    post:
+      operationId: sendMessage
+      tags: [Messages]
+      summary: Send a message and get AI response
+      description: |
+        Sends a user message to the conversation and returns the AI assistant's response.
+
+        The AI will:
+        1. Interpret the user's intent
+        2. Execute relevant MCP tools (todo.create, todo.list, etc.) if applicable
+        3. Return a natural language response
+
+        Tool invocations are recorded in the assistant message's tool_calls field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+            examples:
+              createTask:
+                summary: Create a task
+                value:
+                  content: "Add buy groceries to my todo list"
+              listTasks:
+                summary: List tasks
+                value:
+                  content: "What do I need to do today?"
+              completeTask:
+                summary: Complete a task
+                value:
+                  content: "Mark the groceries task as done"
+      responses:
+        '200':
+          description: Message sent, AI response returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: AI service unavailable (fallback mode active)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FallbackResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from Phase 1 authentication
+
+  parameters:
+    ConversationId:
+      name: conversation_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Conversation UUID
+
+  schemas:
+    ConversationCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Conversation title (optional, auto-generated from first message)
+      example:
+        title: "Project planning discussion"
+
+    MessageCreateRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          description: User message content
+      example:
+        content: "Add buy groceries to my todo list"
+
+    MessageResponse:
+      type: object
+      required:
+        - id
+        - role
+        - content
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Message UUID
+        role:
+          type: string
+          enum: [user, assistant, system]
+          description: Message author role
+        content:
+          type: string
+          description: Message text content
+        tool_calls:
+          $ref: '#/components/schemas/ToolCalls'
+        created_at:
+          type: string
+          format: date-time
+          description: Message timestamp (ISO 8601)
+
+    ConversationResponse:
+      type: object
+      required:
+        - id
+        - title
+        - is_archived
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        is_archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ConversationDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/ConversationResponse'
+        - type: object
+          required:
+            - messages
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: '#/components/schemas/MessageResponse'
+
+    ConversationListResponse:
+      type: object
+      required:
+        - conversations
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConversationResponse'
+
+    ChatResponse:
+      type: object
+      required:
+        - user_message
+        - assistant_message
+      properties:
+        user_message:
+          $ref: '#/components/schemas/MessageResponse'
+        assistant_message:
+          $ref: '#/components/schemas/MessageResponse'
+
+    FallbackResponse:
+      type: object
+      required:
+        - user_message
+        - assistant_message
+        - fallback_mode
+      properties:
+        user_message:
+          $ref: '#/components/schemas/MessageResponse'
+        assistant_message:
+          $ref: '#/components/schemas/MessageResponse'
+        fallback_mode:
+          type: boolean
+          description: True when AI service unavailable
+          example: true
+
+    ToolCalls:
+      type: object
+      description: Tool invocation metadata for audit trail
+      properties:
+        name:
+          type: string
+          enum: [todo_create, todo_list, todo_mark_complete, todo_update, todo_delete]
+          description: Tool function name
+        arguments:
+          type: object
+          description: Arguments passed to the tool
+        result:
+          type: object
+          description: Tool execution result
+          properties:
+            success:
+              type: boolean
+            task:
+              $ref: '#/components/schemas/TaskRef'
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/TaskRef'
+            error:
+              type: string
+        duration_ms:
+          type: integer
+          description: Tool execution duration in milliseconds
+
+    TaskRef:
+      type: object
+      description: Minimal task reference in tool results
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        completed:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+        - code
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+        code:
+          type: string
+          description: Machine-readable error code
+        field:
+          type: string
+          description: Field name for validation errors
+
+  responses:
+    Unauthorized:
+      description: Authentication required or token invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: "Invalid or expired authentication token"
+            code: "AUTHENTICATION_ERROR"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: "Conversation not found"
+            code: "NOT_FOUND"
+
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            detail: "Message content is required"
+            code: "VALIDATION_ERROR"
+            field: "content"

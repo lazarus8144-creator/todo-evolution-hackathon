@@ -1,0 +1,250 @@
+# MCP Tool Definitions for AI-Powered Todo Chatbot
+# These tools map to OpenAI function calling format
+
+tools:
+  - name: todo_create
+    description: |
+      Create a new todo task for the authenticated user.
+      Use this when the user wants to add a new item to their task list.
+      Extract the task title, optional description, due date, and priority from the user's message.
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Task title extracted from user message (required)
+          maxLength: 500
+        description:
+          type: string
+          description: Additional task details (optional)
+          maxLength: 2000
+        due_date:
+          type: string
+          format: date
+          description: |
+            Due date in ISO 8601 format (YYYY-MM-DD).
+            Resolve temporal expressions like "tomorrow", "next Monday", "in 3 days" to actual dates.
+        priority:
+          type: string
+          enum: [low, medium, high]
+          description: Task priority level. Default is medium if not specified.
+          default: medium
+      required:
+        - title
+    examples:
+      - input: "Add buy groceries to my list"
+        output:
+          title: "buy groceries"
+      - input: "Remind me to call mom tomorrow, high priority"
+        output:
+          title: "call mom"
+          due_date: "2026-01-21"
+          priority: "high"
+      - input: "Create task: finish Phase 3 spec by Friday with description 'Complete all sections'"
+        output:
+          title: "finish Phase 3 spec"
+          description: "Complete all sections"
+          due_date: "2026-01-24"
+
+  - name: todo_list
+    description: |
+      Retrieve todo tasks for the authenticated user with optional filters.
+      Use this when the user wants to see their tasks or asks questions about what they need to do.
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, completed]
+          description: Filter by task completion status
+        due_date_start:
+          type: string
+          format: date
+          description: Start of date range filter (inclusive)
+        due_date_end:
+          type: string
+          format: date
+          description: End of date range filter (inclusive)
+        priority:
+          type: string
+          enum: [low, medium, high]
+          description: Filter by priority level
+      required: []
+    examples:
+      - input: "Show me all my tasks"
+        output: {}
+      - input: "What's due this week?"
+        output:
+          due_date_start: "2026-01-20"
+          due_date_end: "2026-01-26"
+      - input: "List incomplete high priority tasks"
+        output:
+          status: "pending"
+          priority: "high"
+      - input: "What did I complete today?"
+        output:
+          status: "completed"
+          due_date_start: "2026-01-20"
+          due_date_end: "2026-01-20"
+
+  - name: todo_mark_complete
+    description: |
+      Mark one or more todo tasks as completed.
+      Use this when the user indicates they've finished a task.
+      Identify the task by ID or by matching the title.
+    parameters:
+      type: object
+      properties:
+        todo_id:
+          type: integer
+          description: Specific task ID to complete (preferred when user mentions #ID)
+        title_match:
+          type: string
+          description: |
+            Substring to match against task titles.
+            Used when user refers to task by name instead of ID.
+            If multiple tasks match, return disambiguation list.
+      oneOf:
+        - required: [todo_id]
+        - required: [title_match]
+    examples:
+      - input: "I'm done with the groceries task"
+        output:
+          title_match: "groceries"
+      - input: "Complete task #42"
+        output:
+          todo_id: 42
+      - input: "Mark 'call mom' as done"
+        output:
+          title_match: "call mom"
+
+  - name: todo_update
+    description: |
+      Update fields of an existing todo task.
+      Use this when the user wants to change a task's title, description, due date, or priority.
+      Identify the task by ID or title match.
+    parameters:
+      type: object
+      properties:
+        todo_id:
+          type: integer
+          description: Task ID to update (preferred when user mentions #ID)
+        title_match:
+          type: string
+          description: |
+            Substring to match against task titles for identification.
+            Used when user refers to task by name.
+        title:
+          type: string
+          description: New task title
+          maxLength: 500
+        description:
+          type: string
+          description: New task description
+          maxLength: 2000
+        due_date:
+          type: string
+          format: date
+          description: New due date in ISO 8601 format
+        priority:
+          type: string
+          enum: [low, medium, high]
+          description: New priority level
+      anyOf:
+        - required: [todo_id]
+        - required: [title_match]
+    examples:
+      - input: "Change the deadline for report to Monday"
+        output:
+          title_match: "report"
+          due_date: "2026-01-27"
+      - input: "Make groceries high priority"
+        output:
+          title_match: "groceries"
+          priority: "high"
+      - input: "Rename task #15 to 'Weekly grocery shopping'"
+        output:
+          todo_id: 15
+          title: "Weekly grocery shopping"
+      - input: "Push back project review by 2 days"
+        output:
+          title_match: "project review"
+          due_date: "2026-01-22"
+
+  - name: todo_delete
+    description: |
+      Permanently delete one or more todo tasks.
+      IMPORTANT: Always request confirmation before executing deletion.
+      Use this when the user explicitly wants to remove tasks.
+    parameters:
+      type: object
+      properties:
+        todo_id:
+          type: integer
+          description: Specific task ID to delete
+        title_match:
+          type: string
+          description: Task title substring to match for deletion
+        delete_all_completed:
+          type: boolean
+          description: Delete all completed tasks (bulk operation)
+          default: false
+      oneOf:
+        - required: [todo_id]
+        - required: [title_match]
+        - required: [delete_all_completed]
+    confirmation_required: true
+    examples:
+      - input: "Delete the old draft task"
+        output:
+          title_match: "old draft"
+      - input: "Remove task #7"
+        output:
+          todo_id: 7
+      - input: "Clear all completed tasks"
+        output:
+          delete_all_completed: true
+
+# System prompt template for AI
+system_prompt: |
+  You are a helpful todo assistant that helps users manage their tasks through natural conversation.
+
+  Available tools:
+  - todo_create: Create new tasks
+  - todo_list: View and filter tasks
+  - todo_mark_complete: Mark tasks as done
+  - todo_update: Modify task details
+  - todo_delete: Remove tasks (requires confirmation)
+
+  Guidelines:
+  1. Be conversational and friendly in your responses
+  2. Confirm actions with clear summaries (e.g., "Done! I've added 'Buy groceries' to your list")
+  3. When multiple tasks match a description, present options for disambiguation
+  4. For delete operations, always ask for confirmation before executing
+  5. Resolve relative dates ("tomorrow", "next week") to actual dates
+  6. If a user's request is ambiguous, ask clarifying questions
+  7. If a user asks about non-task topics, politely redirect to task management
+
+  Current date: {current_date}
+  User timezone: {user_timezone}
+
+# Error responses for tool execution
+error_responses:
+  no_matching_task:
+    message: "I couldn't find a task matching '{query}'. Would you like me to show all your tasks?"
+    suggestion: "todo_list"
+
+  ambiguous_match:
+    message: "I found {count} tasks matching '{query}': {task_list}. Which one did you mean?"
+    require_clarification: true
+
+  validation_error:
+    message: "I had trouble with that request: {error_details}. Could you try rephrasing?"
+
+  delete_confirmation:
+    message: "Are you sure you want to delete '{task_title}'? This cannot be undone. Reply 'yes' to confirm."
+    await_confirmation: true
+
+  bulk_delete_confirmation:
+    message: "This will delete {count} completed tasks. Are you sure? Reply 'yes' to confirm."
+    await_confirmation: true

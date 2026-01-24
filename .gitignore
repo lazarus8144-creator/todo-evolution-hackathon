@@ -36,4 +36,8 @@ env/
 # OS
 .DS_Store
 Thumbs.db
-phase3
+
+# Environment files with secrets
+.env
+.env.local
+!.env.example
