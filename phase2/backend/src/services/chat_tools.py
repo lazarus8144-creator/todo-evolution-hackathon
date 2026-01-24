@@ -71,8 +71,8 @@ CHAT_TOOLS = [
                 "type": "object",
                 "properties": {
                     "task_id": {
-                        "type": "integer",
-                        "description": "The ID of the task to mark as complete",
+                        "type": ["integer", "string"],
+                        "description": "The ID of the task to mark as complete (number)",
                     },
                 },
                 "required": ["task_id"],
@@ -88,8 +88,8 @@ CHAT_TOOLS = [
                 "type": "object",
                 "properties": {
                     "task_id": {
-                        "type": "integer",
-                        "description": "The ID of the task to update",
+                        "type": ["integer", "string"],
+                        "description": "The ID of the task to update (number)",
                     },
                     "title": {
                         "type": "string",
@@ -113,8 +113,8 @@ CHAT_TOOLS = [
                 "type": "object",
                 "properties": {
                     "task_id": {
-                        "type": "integer",
-                        "description": "The ID of the task to delete",
+                        "type": ["integer", "string"],
+                        "description": "The ID of the task to delete (number)",
                     },
                 },
                 "required": ["task_id"],
@@ -244,6 +244,9 @@ class ChatToolExecutor:
         if task_id is None:
             return {"success": False, "error": "task_id is required"}
 
+        # Convert string to int if needed
+        task_id = int(task_id) if isinstance(task_id, str) else task_id
+
         task = self.task_service.update_task(
             db=self.db,
             user_id=self.user_id,
@@ -271,6 +274,9 @@ class ChatToolExecutor:
 
         if task_id is None:
             return {"success": False, "error": "task_id is required"}
+
+        # Convert string to int if needed
+        task_id = int(task_id) if isinstance(task_id, str) else task_id
 
         if title is None and description is None:
             return {"success": False, "error": "At least title or description must be provided"}
@@ -301,6 +307,9 @@ class ChatToolExecutor:
 
         if task_id is None:
             return {"success": False, "error": "task_id is required"}
+
+        # Convert string to int if needed
+        task_id = int(task_id) if isinstance(task_id, str) else task_id
 
         success = self.task_service.delete_task(
             db=self.db,
