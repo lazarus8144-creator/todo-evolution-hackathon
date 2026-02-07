@@ -1,0 +1,48 @@
+# T032: Configurable values for Todo AI Chatbot Helm chart
+
+backend:
+  replicaCount: 2
+  image:
+    repository: todo-chatbot-backend
+    tag: "v1.0.0"
+    pullPolicy: Never
+  service:
+    port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: todo-chatbot-frontend
+    tag: "v1.0.0"
+    pullPolicy: Never
+  service:
+    port: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+ingress:
+  enabled: true
+  host: todo.local
+  annotations: {}
+
+config:
+  logLevel: "info"
+  corsOrigins: "http://todo.local"
+  nodeEnv: "production"
+  apiUrl: "http://todo.local/api/v1"
+  betterAuthUrl: "http://todo.local/api/auth"
+
+secrets:
+  externalSecret: todo-chatbot-secrets

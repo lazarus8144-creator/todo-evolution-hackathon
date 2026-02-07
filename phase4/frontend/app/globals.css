@@ -1,0 +1,837 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.002 280);
+  --foreground: oklch(0.13 0.02 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.13 0.02 280);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.13 0.02 280);
+  --primary: oklch(0.65 0.28 280);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.015 280);
+  --secondary-foreground: oklch(0.2 0.02 280);
+  --muted: oklch(0.96 0.008 280);
+  --muted-foreground: oklch(0.45 0.02 280);
+  --accent: oklch(0.94 0.06 320);
+  --accent-foreground: oklch(0.2 0.02 280);
+  --destructive: oklch(0.58 0.22 25);
+  --border: oklch(0.91 0.015 280);
+  --input: oklch(0.91 0.015 280);
+  --ring: oklch(0.65 0.28 280);
+  --chart-1: oklch(0.65 0.28 280);
+  --chart-2: oklch(0.7 0.22 180);
+  --chart-3: oklch(0.6 0.2 140);
+  --chart-4: oklch(0.75 0.2 60);
+  --chart-5: oklch(0.7 0.25 330);
+  --sidebar: oklch(0.98 0.005 280);
+  --sidebar-foreground: oklch(0.13 0.02 280);
+  --sidebar-primary: oklch(0.65 0.28 280);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.94 0.06 320);
+  --sidebar-accent-foreground: oklch(0.2 0.02 280);
+  --sidebar-border: oklch(0.91 0.015 280);
+  --sidebar-ring: oklch(0.65 0.28 280);
+
+  /* Custom accent colors */
+  --success: oklch(0.7 0.2 145);
+  --warning: oklch(0.8 0.18 80);
+  --info: oklch(0.65 0.2 230);
+}
+
+.dark {
+  --background: oklch(0.1 0.02 280);
+  --foreground: oklch(0.95 0.01 280);
+  --card: oklch(0.14 0.025 280);
+  --card-foreground: oklch(0.95 0.01 280);
+  --popover: oklch(0.14 0.025 280);
+  --popover-foreground: oklch(0.95 0.01 280);
+  --primary: oklch(0.75 0.22 280);
+  --primary-foreground: oklch(0.1 0.02 280);
+  --secondary: oklch(0.2 0.025 280);
+  --secondary-foreground: oklch(0.95 0.01 280);
+  --muted: oklch(0.2 0.025 280);
+  --muted-foreground: oklch(0.6 0.02 280);
+  --accent: oklch(0.35 0.08 320);
+  --accent-foreground: oklch(0.95 0.01 280);
+  --destructive: oklch(0.62 0.2 25);
+  --border: oklch(0.25 0.025 280);
+  --input: oklch(0.22 0.025 280);
+  --ring: oklch(0.75 0.22 280);
+  --chart-1: oklch(0.7 0.28 280);
+  --chart-2: oklch(0.75 0.2 180);
+  --chart-3: oklch(0.8 0.22 80);
+  --chart-4: oklch(0.7 0.28 330);
+  --chart-5: oklch(0.75 0.24 140);
+  --sidebar: oklch(0.12 0.025 280);
+  --sidebar-foreground: oklch(0.95 0.01 280);
+  --sidebar-primary: oklch(0.75 0.22 280);
+  --sidebar-primary-foreground: oklch(0.1 0.02 280);
+  --sidebar-accent: oklch(0.35 0.08 320);
+  --sidebar-accent-foreground: oklch(0.95 0.01 280);
+  --sidebar-border: oklch(0.25 0.025 280);
+  --sidebar-ring: oklch(0.75 0.22 280);
+
+  --success: oklch(0.75 0.22 145);
+  --warning: oklch(0.85 0.2 80);
+  --info: oklch(0.7 0.22 230);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* ============================================
+   STUNNING ANIMATIONS
+   ============================================ */
+
+/* Fade animations */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-down {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-scale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Slide animations */
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Bounce and spring */
+@keyframes bounce-in {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@keyframes spring-pop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Pulse and glow */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px oklch(0.65 0.28 280 / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px oklch(0.65 0.28 280 / 0.5), 0 0 60px oklch(0.65 0.28 280 / 0.2);
+  }
+}
+
+/* Shimmer effect */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(1deg); }
+  66% { transform: translateY(-4px) rotate(-1deg); }
+}
+
+/* Gradient rotation */
+@keyframes gradient-rotate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Spin slow */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Confetti burst */
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Checkmark draw */
+@keyframes checkmark-draw {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Success celebration */
+@keyframes success-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Background blob animation */
+@keyframes blob-move {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(20px, -30px) scale(1.1); }
+  50% { transform: translate(-20px, 20px) scale(0.9); }
+  75% { transform: translate(30px, 10px) scale(1.05); }
+}
+
+/* ============================================
+   ANIMATION CLASSES
+   ============================================ */
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out;
+}
+
+.animate-fade-in-down {
+  animation: fade-in-down 0.5s ease-out;
+}
+
+.animate-fade-in-scale {
+  animation: fade-in-scale 0.3s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.4s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.4s ease-out;
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.animate-spring-pop {
+  animation: spring-pop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-rotate 5s ease infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+/* Staggered animations */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+
+/* ============================================
+   GRADIENT BACKGROUNDS
+   ============================================ */
+
+.gradient-primary {
+  background: linear-gradient(135deg, oklch(0.6 0.28 260), oklch(0.65 0.25 300), oklch(0.7 0.2 320));
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, oklch(0.65 0.2 180), oklch(0.6 0.22 220), oklch(0.55 0.25 260));
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, oklch(0.75 0.25 330), oklch(0.7 0.28 350), oklch(0.65 0.3 10));
+}
+
+.gradient-success {
+  background: linear-gradient(135deg, oklch(0.65 0.22 140), oklch(0.7 0.2 160));
+}
+
+.gradient-warning {
+  background: linear-gradient(135deg, oklch(0.8 0.2 70), oklch(0.75 0.22 50));
+}
+
+.gradient-mesh {
+  background:
+    radial-gradient(at 40% 20%, oklch(0.7 0.15 280 / 0.4) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, oklch(0.75 0.15 320 / 0.3) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, oklch(0.8 0.1 260 / 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, oklch(0.7 0.1 300 / 0.2) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, oklch(0.75 0.12 280 / 0.3) 0px, transparent 50%);
+}
+
+.dark .gradient-primary {
+  background: linear-gradient(135deg, oklch(0.55 0.25 260), oklch(0.6 0.22 300), oklch(0.65 0.18 320));
+}
+
+.dark .gradient-mesh {
+  background:
+    radial-gradient(at 40% 20%, oklch(0.4 0.15 280 / 0.4) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, oklch(0.45 0.15 320 / 0.3) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, oklch(0.5 0.1 260 / 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, oklch(0.4 0.1 300 / 0.2) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, oklch(0.45 0.12 280 / 0.3) 0px, transparent 50%);
+}
+
+/* ============================================
+   GLASS MORPHISM
+   ============================================ */
+
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dark .glass {
+  background: rgba(20, 20, 35, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .glass-strong {
+  background: rgba(20, 20, 35, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass-subtle {
+  background: rgba(20, 20, 35, 0.5);
+}
+
+/* ============================================
+   CARD EFFECTS
+   ============================================ */
+
+.card-hover {
+  @apply transition-all duration-300;
+}
+
+.card-hover:hover {
+  @apply shadow-xl -translate-y-1;
+  box-shadow: 0 20px 40px -12px oklch(0.65 0.28 280 / 0.15);
+}
+
+.card-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(135deg, oklch(0.65 0.28 280), oklch(0.7 0.25 320), oklch(0.65 0.28 280));
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card-glow:hover::before {
+  opacity: 1;
+}
+
+/* 3D Card tilt effect */
+.card-3d {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.card-3d:hover {
+  transform: rotateX(2deg) rotateY(-2deg) translateZ(10px);
+}
+
+/* ============================================
+   TEXT EFFECTS
+   ============================================ */
+
+.text-gradient {
+  background: linear-gradient(135deg, oklch(0.6 0.28 260), oklch(0.65 0.25 300), oklch(0.7 0.22 320));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-animated {
+  background: linear-gradient(90deg, oklch(0.6 0.28 260), oklch(0.65 0.25 300), oklch(0.7 0.22 320), oklch(0.6 0.28 260));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-rotate 4s linear infinite;
+}
+
+.text-shadow-glow {
+  text-shadow: 0 0 20px oklch(0.65 0.28 280 / 0.5);
+}
+
+/* ============================================
+   BUTTON EFFECTS
+   ============================================ */
+
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.btn-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.btn-glow:hover::after {
+  transform: translateX(100%);
+}
+
+.btn-glow:hover {
+  box-shadow: 0 8px 25px -5px oklch(0.65 0.28 280 / 0.4);
+  transform: translateY(-2px);
+}
+
+/* Ripple effect */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.3) 10%, transparent 10.01%);
+  background-repeat: no-repeat;
+  background-position: 50%;
+  transform: scale(10, 10);
+  opacity: 0;
+  transition: transform 0.5s, opacity 1s;
+}
+
+.btn-ripple:active::after {
+  transform: scale(0, 0);
+  opacity: 0.3;
+  transition: 0s;
+}
+
+/* ============================================
+   CHECKBOX EFFECTS
+   ============================================ */
+
+.checkbox-fancy {
+  position: relative;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid oklch(0.65 0.28 280 / 0.3);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.checkbox-fancy:checked {
+  background: linear-gradient(135deg, oklch(0.6 0.28 260), oklch(0.7 0.22 320));
+  border-color: oklch(0.65 0.28 280);
+  transform: scale(1.1);
+}
+
+.checkbox-fancy:checked::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  animation: spring-pop 0.4s ease-out;
+}
+
+.checkbox-fancy:hover:not(:checked) {
+  border-color: oklch(0.65 0.28 280);
+  background: oklch(0.65 0.28 280 / 0.1);
+}
+
+/* ============================================
+   PROGRESS INDICATORS
+   ============================================ */
+
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring-circle {
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-bar {
+  position: relative;
+  overflow: hidden;
+  background: oklch(0.9 0.01 280);
+  border-radius: 9999px;
+}
+
+.progress-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer 2s infinite;
+}
+
+.dark .progress-bar {
+  background: oklch(0.25 0.02 280);
+}
+
+/* ============================================
+   INPUT EFFECTS
+   ============================================ */
+
+.input-fancy {
+  @apply transition-all duration-300;
+  background: oklch(0.98 0.005 280);
+  border: 2px solid oklch(0.9 0.01 280);
+}
+
+.input-fancy:focus {
+  border-color: oklch(0.65 0.28 280);
+  box-shadow: 0 0 0 4px oklch(0.65 0.28 280 / 0.15);
+  background: white;
+}
+
+.dark .input-fancy {
+  background: oklch(0.15 0.02 280);
+  border-color: oklch(0.25 0.02 280);
+}
+
+.dark .input-fancy:focus {
+  background: oklch(0.18 0.02 280);
+}
+
+/* ============================================
+   SCROLLBAR STYLES
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(0.75 0.03 280);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.65 0.05 280);
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: oklch(0.35 0.03 280);
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.45 0.05 280);
+  background-clip: content-box;
+}
+
+/* ============================================
+   FOCUS STYLES
+   ============================================ */
+
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-background transition-all;
+}
+
+.focus-within-ring:focus-within {
+  @apply ring-2 ring-primary/50 ring-offset-2 ring-offset-background;
+}
+
+/* ============================================
+   TOOLTIP STYLES
+   ============================================ */
+
+.tooltip {
+  @apply relative inline-block;
+}
+
+.tooltip::after {
+  content: attr(data-tooltip);
+  @apply absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 text-xs font-medium;
+  @apply bg-foreground text-background rounded-lg whitespace-nowrap;
+  @apply opacity-0 invisible transition-all duration-200;
+  @apply pointer-events-none;
+}
+
+.tooltip:hover::after {
+  @apply opacity-100 visible;
+}
+
+/* ============================================
+   SKELETON LOADING
+   ============================================ */
+
+.skeleton {
+  @apply bg-muted animate-pulse rounded-lg;
+}
+
+.skeleton-text {
+  @apply h-4 bg-muted animate-pulse rounded;
+}
+
+.skeleton-circle {
+  @apply rounded-full bg-muted animate-pulse;
+}
+
+/* ============================================
+   RESPONSIVE UTILITIES
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================
+   CONFETTI STYLES
+   ============================================ */
+
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: confetti-fall 3s linear forwards;
+}
+
+/* ============================================
+   BACKGROUND PATTERNS
+   ============================================ */
+
+.bg-dots {
+  background-image: radial-gradient(oklch(0.65 0.28 280 / 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(oklch(0.65 0.28 280 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.65 0.28 280 / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .bg-dots {
+  background-image: radial-gradient(oklch(0.75 0.22 280 / 0.15) 1px, transparent 1px);
+}
+
+.dark .bg-grid {
+  background-image:
+    linear-gradient(oklch(0.75 0.22 280 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.75 0.22 280 / 0.08) 1px, transparent 1px);
+}
+
+/* ============================================
+   SPECIAL EFFECTS
+   ============================================ */
+
+/* Aurora effect */
+.aurora {
+  position: relative;
+  overflow: hidden;
+}
+
+.aurora::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: conic-gradient(
+    from 0deg,
+    oklch(0.7 0.2 280 / 0.3),
+    oklch(0.75 0.15 320 / 0.2),
+    oklch(0.7 0.2 280 / 0.3),
+    oklch(0.65 0.18 260 / 0.2),
+    oklch(0.7 0.2 280 / 0.3)
+  );
+  animation: spin-slow 20s linear infinite;
+  filter: blur(40px);
+}
+
+/* Noise overlay */
+.noise {
+  position: relative;
+}
+
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* Glow orb */
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  animation: blob-move 15s ease-in-out infinite;
+}
+
+/* Success checkmark animation */
+.success-check {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: checkmark-draw 0.5s ease forwards 0.2s;
+}
