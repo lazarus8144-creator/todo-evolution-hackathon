@@ -1,0 +1,15 @@
+# T022: ConfigMap for application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-chatbot-config
+  namespace: todo-chatbot
+  labels:
+    app.kubernetes.io/name: todo-chatbot
+    app.kubernetes.io/managed-by: kubectl
+data:
+  LOG_LEVEL: "info"
+  NODE_ENV: "production"
+  API_CORS_ORIGINS: "http://todo.local"
+  NEXT_PUBLIC_API_BASE_URL: "http://todo.local/api/v1"
+  NEXT_PUBLIC_BETTER_AUTH_URL: "http://todo.local/api/auth"

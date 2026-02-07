@@ -1,0 +1,12 @@
+# T008: Kubernetes namespace for Todo AI Chatbot
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: todo-chatbot
+  labels:
+    app.kubernetes.io/name: todo-chatbot
+    app.kubernetes.io/part-of: todo-evolution
+    app.kubernetes.io/version: "4.0.0"
+    app.kubernetes.io/managed-by: kubectl
+  annotations:
+    description: "Phase IV Todo AI Chatbot cloud-native deployment"
