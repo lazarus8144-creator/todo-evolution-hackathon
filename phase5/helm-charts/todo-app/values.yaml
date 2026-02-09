@@ -1,0 +1,181 @@
+# Default values for todo-cloud
+
+# Global settings
+global:
+  environment: production
+  domain: todo.example.com
+
+# Backend configuration
+backend:
+  replicaCount: 2
+  image:
+    repository: todo-cloud-backend
+    tag: "5.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  env:
+    ENVIRONMENT: production
+    DEBUG: "false"
+    LOG_LEVEL: INFO
+    ENABLE_METRICS: "true"
+    DATABASE_POOL_SIZE: "10"
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+  # Secrets should be provided via external secret management
+  secrets:
+    # JWT_SECRET_KEY: ""
+    # DATABASE_URL: ""
+    # ANTHROPIC_API_KEY: ""
+    # REDIS_URL: ""
+
+# Frontend configuration
+frontend:
+  replicaCount: 2
+  image:
+    repository: todo-cloud-frontend
+    tag: "5.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 3000
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+  env:
+    NEXT_PUBLIC_API_URL: "https://api.todo.example.com"
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+  hosts:
+    - host: todo.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+    - host: api.todo.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: backend
+
+  tls:
+    - secretName: todo-tls
+      hosts:
+        - todo.example.com
+        - api.todo.example.com
+
+# PostgreSQL configuration (using Bitnami chart)
+postgresql:
+  enabled: false  # Use external managed database in production
+  auth:
+    postgresPassword: ""
+    database: todo
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+
+# Redis configuration (using Bitnami chart)
+redis:
+  enabled: false  # Use external managed Redis in production
+  auth:
+    enabled: true
+    password: ""
+  master:
+    persistence:
+      enabled: true
+      size: 2Gi
+
+# External database configuration
+externalDatabase:
+  enabled: true
+  host: ""
+  port: 5432
+  database: todo
+  user: todo
+  existingSecret: ""
+  existingSecretPasswordKey: password
+
+# External Redis configuration
+externalRedis:
+  enabled: true
+  host: ""
+  port: 6379
+  existingSecret: ""
+  existingSecretPasswordKey: password
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod Security Context
+podSecurityContext:
+  fsGroup: 1000
+  runAsNonRoot: true
+  runAsUser: 1000
+
+# Container Security Context
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+
+# Node affinity and tolerations
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Pod disruption budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Network policies
+networkPolicy:
+  enabled: true

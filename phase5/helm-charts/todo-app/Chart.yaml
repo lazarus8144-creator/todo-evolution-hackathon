@@ -1,0 +1,23 @@
+apiVersion: v2
+name: todo-cloud
+description: Cloud-native Todo application with AI chatbot
+type: application
+version: 5.0.0
+appVersion: "5.0.0"
+keywords:
+  - todo
+  - task-management
+  - ai-chatbot
+  - cloud-native
+maintainers:
+  - name: Todo Team
+    email: team@todo.example.com
+dependencies:
+  - name: postgresql
+    version: "~14.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+  - name: redis
+    version: "~18.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
